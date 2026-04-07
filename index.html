@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>סימולטור גדלי קאבר לפייסבוק</title>
+    <!-- Prevent favicon 404 error in console -->
+    <link rel="icon" href="data:,">
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Library for DOM to Image export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -47,27 +49,47 @@
         #download-area {
             display: inline-block;
         }
+        
+        /* Grid overlay for better alignment */
+        .grid-overlay {
+            background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="bg-gray-100 font-sans p-4 md:p-8">
 
     <div class="max-w-5xl mx-auto bg-white rounded-xl shadow-lg p-6">
-        <h1 class="text-2xl font-bold mb-2 text-gray-800">סימולטור ומייצא קאבר פייסבוק</h1>
-        <p class="text-gray-600 mb-6 italic">עצב והורד פלייסהולדר מדויק ב-820x360 פיקסלים</p>
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">סימולטור ומייצא קאבר פייסבוק</h1>
+                <p class="text-gray-600 italic">Template מדויק לעבודה ב-820x360 פיקסלים</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleGrid()" id="btn-grid" class="px-3 py-1 text-xs border border-gray-300 rounded hover:bg-gray-50 transition">רשת (Grid)</button>
+            </div>
+        </div>
 
         <!-- Controls -->
         <div class="flex flex-wrap gap-3 mb-8">
             <button onclick="toggleOverlays()" id="btn-overlay" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition shadow-sm">הצג/הסתר אזורי חיתוך</button>
             <button onclick="downloadPNG()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm flex items-center gap-2">
-                <span>📥</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
                 הורד כ-PNG (820x360)
             </button>
         </div>
 
         <!-- Simulation Area -->
         <div class="simulation-box mb-8">
-            <div id="capture-area" class="cover-container shadow-2xl relative bg-slate-800">
+            <div id="capture-area" class="cover-container shadow-2xl relative bg-slate-800 border-2 border-slate-300">
                 
+                <!-- Grid Overlay -->
+                <div id="grid-layer" class="grid-overlay absolute inset-0 opacity-0 transition-opacity"></div>
+
                 <!-- Placeholder Graphics -->
                 <div class="absolute inset-0 flex items-center justify-center text-white flex-col text-center p-4">
                     <div class="w-16 h-16 bg-white/20 rounded-full mb-3 flex items-center justify-center">
@@ -104,16 +126,17 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
             <div class="space-y-4">
                 <div class="p-4 bg-green-50 border-r-4 border-green-500 rounded">
-                    <h3 class="font-bold text-green-800 mb-1">למה להוריד את הקובץ הזה?</h3>
-                    <p class="text-gray-700 leading-relaxed">הקובץ שיירד הוא במידות המדויקות שפייסבוק דורשת. אתה יכול לגרור אותו לתוך Canva או Photoshop בתור שכבה עליונה (במצב שקיפות נמוכה) כדי לוודא ששום אלמנט חשוב לא בורח מהאזור הירוק.</p>
+                    <h3 class="font-bold text-green-800 mb-1">איך להשתמש בזה?</h3>
+                    <p class="text-gray-700 leading-relaxed">הורד את ה-PNG והשתמש בו כשכבה עליונה בשקיפות של 30% בתוכנת העיצוב שלך. זה יבטיח שהלוגו והטקסט לא ייחתכו באף מכשיר.</p>
                 </div>
             </div>
-            <div class="space-y-2">
-                <h3 class="font-bold text-gray-800">מידות לחיתוך (לפי 820x360):</h3>
+            <div class="space-y-2 p-4 bg-gray-50 rounded">
+                <h3 class="font-bold text-gray-800">מידות מדויקות (פיקסלים):</h3>
                 <ul class="list-disc list-inside text-gray-600 space-y-1">
-                    <li><b>שוליים בצדדים:</b> 90 פיקסלים מכל צד (ייחתכו במובייל).</li>
-                    <li><b>שוליים למעלה/למטה:</b> 24 פיקסלים (ייחתכו בדסקטופ).</li>
-                    <li><b>אזור נטו לתוכן:</b> 640x312 פיקסלים במרכז.</li>
+                    <li><b>רוחב מלא:</b> 820px</li>
+                    <li><b>גובה מלא:</b> 360px</li>
+                    <li><b>חיתוך צדדים (מובייל):</b> 90px מכל צד</li>
+                    <li><b>חיתוך גובה (דסקטופ):</b> 24px מלמעלה ולמטה</li>
                 </ul>
             </div>
         </div>
@@ -121,6 +144,7 @@
 
     <script>
         let overlaysVisible = true;
+        let gridVisible = false;
 
         function toggleOverlays() {
             overlaysVisible = !overlaysVisible;
@@ -139,19 +163,27 @@
             document.getElementById('btn-overlay').textContent = overlaysVisible ? 'הסתר אזורי חיתוך' : 'הצג אזורי חיתוך';
         }
 
+        function toggleGrid() {
+            gridVisible = !gridVisible;
+            document.getElementById('grid-layer').style.opacity = gridVisible ? '1' : '0';
+            document.getElementById('btn-grid').classList.toggle('bg-gray-800');
+            document.getElementById('btn-grid').classList.toggle('text-white');
+        }
+
         async function downloadPNG() {
             const element = document.getElementById('capture-area');
-            const btn = event.currentTarget;
+            const btn = document.querySelector('button[onclick="downloadPNG()"]');
             const originalText = btn.innerHTML;
             
-            btn.innerHTML = "מכין קובץ...";
+            btn.innerHTML = "<span>⌛</span> מכין...";
             btn.disabled = true;
 
             try {
                 const canvas = await html2canvas(element, {
-                    scale: 1, // Ensures exactly 820x360
+                    scale: 1, 
                     backgroundColor: null,
-                    logging: false
+                    logging: false,
+                    useCORS: true
                 });
                 
                 const link = document.createElement('a');
